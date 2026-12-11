@@ -13,7 +13,7 @@ config:
   data_dir: ~/v2/data        # NEW: for discourse dumps etc.
   embeddings:
     backend: openai                            # or "default"
-    base_url: http://adam-ThinkPad-P16v-Gen-1.lan:8348/v1
+    base_url: http://<BASE_URL>:<PORT>/v1
     model: nomic-embed-text-v1-5
 
 products:
