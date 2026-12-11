@@ -391,4 +391,5 @@ httpx2
 PyYAML
 launchpadlib
 lazr.restfulclient
+openai
 ```
