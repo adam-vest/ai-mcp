@@ -1,0 +1,8 @@
+mcp>=2,<3
+chromadb
+langchain-text-splitters
+httpx2
+PyYAML
+launchpadlib
+lazr.restfulclient
+openai

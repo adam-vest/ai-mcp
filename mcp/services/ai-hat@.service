@@ -1,0 +1,14 @@
+[Unit]
+Description=AI MCP server (%i)
+After=network-online.target
+
+[Service]
+User=ubuntu
+EnvironmentFile=/home/ubuntu/ai-mcp/mcp/env
+Environment=AI_PRODUCT=%i
+ExecStart=/home/ubuntu/ai-mcp/venv/bin/python /home/ubuntu/ai-mcp/mcp/server.py %i
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

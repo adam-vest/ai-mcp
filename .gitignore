@@ -1,0 +1,26 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+
+# --- secrets ---
+mcp/env
+*.credential
+*.credentials
+*.key
+
+# --- generated / synced state (everything the tool owns) ---
+data/
+repos/
+chroma/
+
+# --- misc ---
+*.log
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+.DS_Store

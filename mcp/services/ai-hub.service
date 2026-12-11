@@ -1,0 +1,13 @@
+[Unit]
+Description=AI MCP hub (all products)
+After=network-online.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/ai-mcp/mcp
+ExecStart=/home/ubuntu/ai-mcp/venv/bin/python /home/ubuntu/ai-mcp/mcp/hub.py
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,581 @@
+# config.yaml — the single source of truth for the whole ai-mcp deployment.
+
+config:
+  token_file: ~/v2/mcp/env
+  comment_budget: 6000
+  launchpad:
+    consumer_name: ai-mcp-reader
+    access_levels: [READ_PRIVATE]
+    service_root: production
+  repos_dir: ~/v2/data/repos
+  chroma_dir: ~/v2/data/chroma
+  issues_dir: ~/v2/data/issues
+  data_dir: ~/v2/data        # NEW: for discourse dumps etc.
+  embeddings:
+    backend: openai                            # or "default"
+    base_url: http://adam-ThinkPad-P16v-Gen-1.lan:8348/v1
+    model: nomic-embed-text-v1-5
+
+products:
+
+  lxd:
+    port: 8002
+    description: "Canonical LXD documentation and Go source code"
+    related: [dqlite, zfs, ubuntu-server-docs]
+    domain_hint: "Containers/VMs. Cluster/offline → dqlite underneath; storage-pool errors → zfs/driver; networking → nftables/ovn."
+    code:
+      backend: github
+      path: canonical/lxd
+      lang: "*.go"
+      docs_dirs: [doc]
+    issues:
+      backend: github
+      path: canonical/lxd
+    docs:
+      - backend: discourse
+        base_url: https://discourse.ubuntu.com
+        category_path: project/lxd/126
+
+  maas:
+    port: 8001
+    description: "Canonical MAAS documentation and Python source code"
+    related: [simplestreams, ubuntu-server-docs]
+    domain_hint: "Region + rack controllers; PXE, DHCP/DNS, BMC/IPMI, images (simplestreams)."
+    code:
+      backend: github
+      path: canonical/maas
+      lang: "*.py"
+      docs_dirs: [docs]
+    issues:
+      backend: launchpad
+      path: maas
+
+  livepatch-server:
+    port: 8029
+    description: "Canonical Livepatch patches high and critical Linux kernel vulnerabilities without requiring a system reboot, shrinking the window between the publication of a security fix and its application on running machines. Livepatch is part of the Ubuntu Pro offering."
+    related: [ubuntu-server-docs]
+    code:
+      backend: github
+      path: canonical/livepatch-server
+      lang: "*.{go,py}"
+      docs_dirs: [docs]
+      private: true
+    issues:
+      backend: launchpad
+      path: livepatch-onprem
+    docs:
+      - backend: github
+        path: canonical/livepatch-docs
+        docs_dirs: [docs]
+      - backend: discourse
+        base_url: https://discourse.ubuntu.com
+        category_path: project/livepatch/82
+  
+  charmed-livepatch:
+    port: 8030
+    description: "Juju machine and k8s charm sources for livepatch-server deployments"
+    related: [livepatch-server, ubuntu-server-docs]
+    code:
+      backend: github
+      path: canonical/livepatch-server-operators
+      lang: "*.py"
+      docs_dirs: [.]
+    issues:
+      backend: github
+      path: canonical/livepatch-server-operators
+
+  landscape-server:
+    port: 8006
+    description: "Landscape server: web UI, repository mirroring, OIDC, lsctl (Python)"
+    related: [landscape-client, dqlite]
+    domain_hint: "Eight services (API, Appserver, Async frontend, Job handler, Message, Ping, Outbox, Task) + PostgreSQL + broker. Localize to one service."
+    code:
+      backend: github
+      path: canonical/landscape-server
+      lang: "*.{go,py}"
+      private: true
+    issues:
+      backend: launchpad
+      path: landscape
+    docs:
+      - backend: github
+        path: canonical/landscape-documentation
+        docs_dirs: [docs]
+      - backend: discourse
+        base_url: https://discourse.ubuntu.com
+        category_path: project/landscape/89
+
+  landscape-client:
+    port: 8007
+    description: "Landscape client agent (Python)"
+    related: [landscape-server]
+    domain_hint: "Agent: client.conf, registration, script execution, apt/update plugins."
+    code:
+      backend: github
+      path: canonical/landscape-client
+      lang: "*.py"
+    issues:
+      backend: launchpad
+      path: landscape-client
+    docs:
+      - backend: github
+        path: canonical/landscape-documentation
+        docs_dirs: [docs]
+      - backend: discourse
+        base_url: https://discourse.ubuntu.com
+        category_path: project/landscape/89
+
+  microceph:
+    port: 8003
+    description: "MicroCeph (Ceph for Canonical's MicroCloud)"
+    related: [ceph, microcloud]
+    domain_hint: "Ceph for MicroCloud: OSDs, monitors, pools, PGs, replication."
+    code:
+      backend: github
+      path: canonical/microceph
+      lang: "*.go"
+      docs_dirs: [docs]
+    issues:
+      backend: github
+      path: canonical/microceph
+
+  microovn:
+    port: 8013
+    description: "MicroOVN (OVN for Canonical's MicroCloud)"
+    related: [ovn, microcloud]
+    domain_hint: "OVN for MicroCloud: logical networks, chassis, northd/southbound, tunnels."
+    code:
+      backend: github
+      path: canonical/microovn
+      lang: "*.{go,sh}"
+      docs_dirs: [docs]
+    issues:
+      backend: github
+      path: canonical/microovn
+
+  microcloud:
+    port: 8014
+    description: "Canonical MicroCloud orchestration layer"
+    related: [lxd, microceph, microovn, dqlite]
+    domain_hint: "Orchestrates LXD + MicroCeph + MicroOVN. Storage→MicroCeph, networking→MicroOVN, multi-node state→dqlite."
+    code:
+      backend: github
+      path: canonical/microcloud
+      lang: "*.{go,sh}"
+      docs_dirs: [doc]
+    issues:
+      backend: github
+      path: canonical/microcloud
+    docs:
+      - backend: discourse
+        base_url: https://discourse.ubuntu.com
+        category_path: project/lxd/microcloud/145
+
+  dqlite:
+    port: 8005
+    description: "dqlite — LXD's distributed SQL database"
+    related: [lxd, microcloud]
+    domain_hint: "Distributed SQL (Raft). 'no leader', quorum loss, 'context deadline exceeded' are the symptoms."
+    code:
+      backend: github
+      path: canonical/dqlite
+      lang: "*.{c,h,inc}"
+      docs_dirs: [doc]
+    issues:
+      backend: github
+      path: canonical/dqlite
+
+  kb:
+    port: 8016
+    description: "Corporate knowledgebase"
+    related: []
+    domain_hint: "Internal knowledgebase. Search FIRST for known issues/runbooks."
+    docs:
+      - backend: github
+        path: canonical/se-kb
+        docs_dirs: [kb, migration]
+        private: true
+
+  ceph:
+    port: 8021
+    description: "Ceph expert (upstream + Canonical)"
+    related: [microceph]
+    domain_hint: "Upstream Ceph (OSDs, monitors, MDS, RADOS, crush, cephadm). Bugs on tracker.ceph.com (Redmine)."
+    code:
+      backend: github
+      path: ceph/ceph
+      lang: "*.{cc,h,cpp,hpp,py}"
+      docs_dirs: [doc]
+    docs:
+      - backend: discourse
+        base_url: https://discourse.ubuntu.com
+        category_path: documentation/ceph-docs/53
+    issues:
+      backend: redmine
+      base_url: https://tracker.ceph.com
+      path: ceph
+  cloud-init:
+    port: 8004
+    description: "Canonical cloud-init documentation and Python source code"
+    related: [ubuntu-server-docs]
+    domain_hint: "Instance provisioning: user-data, metadata, cloud-config modules."
+    code:
+      backend: github
+      path: canonical/cloud-init
+      docs_dirs: [doc]
+      lang: "*.py"
+    issues:
+      backend: github
+      path: canonical/cloud-init
+    docs:
+      - backend: discourse
+        base_url: https://discourse.ubuntu.com
+        category_path: project/cloud-init/54
+  enterprise-store-docs:
+    related: []
+    domain_hint: "Canonical Enterprise Store documentation."
+    docs:
+      - backend: github
+        path: canonical/enterprise-store-docs
+        docs_dirs: [docs]
+    port: 8009
+    description: "Canonical Enterprise Store documentation"
+  juju:
+    related: [ubuntu-server-docs]
+    domain_hint: "Charmed-operator framework; models, charms, relations, bundles."
+    code:
+      backend: github
+      path: juju/juju
+      docs_dirs: [docs]
+      lang: "*.{go,py}"
+    issues:
+      backend: github
+      path: juju/juju
+    port: 8010
+    description: "Canonical Juju documentation and Python/Go code"
+  zfs:
+    related: [lxd]
+    domain_hint: "OpenZFS. Storage pools/datasets/snapshots; the driver under LXD's zfs pool."
+    code:
+      backend: github
+      path: openzfs/zfs
+      lang: "*.{c,h}"
+    issues:
+      backend: github
+      path: openzfs/zfs
+    docs:
+      - backend: github
+        path: openzfs/openzfs-docs
+        docs_dirs: [docs]
+    port: 8011
+    description: "OpenZFS — storage driver behind LXD's default zfs pool"
+  ovn:
+    related: [microovn]
+    domain_hint: "Open Virtual Network. Logical switches/routers, northbound/southbound DBs."
+    code:
+      backend: github
+      path: ovn-org/ovn
+      docs_dirs: [Documentation]
+      lang: "*.{c,h}"
+    issues:
+      backend: github
+      path: ovn-org/ovn
+    port: 8012
+    description: "OVN (Open Virtual network) C code and documentation"
+  ubuntu-server-docs:
+    related: [ubuntu-release-notes]
+    domain_hint: "Official Ubuntu Server docs."
+    docs:
+      - backend: github
+        path: canonical/ubuntu-server-documentation
+        docs_dirs: [docs]
+    port: 8017
+    description: "Canonical Ubuntu server documentation"
+  ubuntu-desktop-docs:
+    related: [ubuntu-release-notes]
+    domain_hint: "Official Ubuntu Desktop docs."
+    docs:
+      - backend: github
+        path: ubuntu/ubuntu-desktop-documentation
+        docs_dirs: [docs]
+    port: 8018
+    description: "Canonical Ubuntu desktop documentation"
+  ubuntu-release-notes:
+    related: []
+    domain_hint: "Version-by-version release notes; use for 'what changed in release X'."
+    docs:
+      - backend: github
+        path: ubuntu/ubuntu-release-notes
+        docs_dirs: [docs]
+    port: 8019
+    description: "Canonical Ubuntu release notes"
+  simplestreams:
+    related: [maas, lxd]
+    domain_hint: "Image metadata streams for MAAS/LXD/Juju. Source on Launchpad."
+    code:
+      backend: launchpad
+      path: simplestreams
+      docs_dirs: [docs]
+      lang: "*.py"
+    issues:
+      backend: launchpad
+      path: simplestreams
+    port: 8020
+    description: "Canonical simplestreams python code and documentation"
+  openstack-nova:
+    related: [openstack-keystone, openstack-neutron, openstack-cinder, openstack-placement, openstack-glance]
+    domain_hint: "OpenStack compute. Instances/servers, hypervisors, scheduling, resize/migrate."
+    code:
+      backend: github
+      path: openstack/nova
+      docs_dirs: [doc, releasenotes]
+      lang: "*.py"
+    issues:
+      backend: launchpad
+      path: nova
+    docs:
+      - backend: github
+        path: canonical/canonical-openstack-docs
+        docs_dirs: [docs]
+    port: 8021
+    description: "Openstack Nova (provides a cloud computing fabric controller, supporting a wide variety of compute technologies, including: libvirt (KVM, Xen, LXC and more), VMware and OpenStack Ironic) python code and documentation"
+  openstack-keystone:
+    related: [openstack-nova, openstack-glance, openstack-cinder, openstack-designate]
+    domain_hint: "OpenStack identity/auth. Tokens, projects, roles, catalog; most 'auth failed' issues."
+    code:
+      backend: github
+      path: openstack/keystone
+      docs_dirs: [doc, releasenotes]
+      lang: "*.py"
+    issues:
+      backend: launchpad
+      path: keystone
+    docs:
+      - backend: github
+        path: canonical/canonical-openstack-docs
+        docs_dirs: [docs]
+    port: 8022
+    description: "Openstack keystone (provides authentication, authorization and service discovery mechanisms via HTTP) python code and documentation"
+  openstack-horizon:
+    related: [openstack-keystone]
+    domain_hint: "OpenStack dashboard (UI). Often surfaces API/keystone issues as UI errors."
+    code:
+      backend: github
+      path: openstack/horizon
+      docs_dirs: [doc, releasenotes]
+      lang: "*.py"
+    issues:
+      backend: launchpad
+      path: horizon
+    docs:
+      - backend: github
+        path: canonical/canonical-openstack-docs
+        docs_dirs: [docs]
+    port: 8023
+    description: "Openstack horizon (providing a complete OpenStack Dashboard along with an extensible framework for building new dashboards from reusable components) python code and documentation"
+  openstack-neutron:
+    related: [openstack-nova, openstack-octavia, openstack-designate]
+    domain_hint: "OpenStack networking. Networks/subnets/routers/ports, L2/L3 agents, security groups."
+    code:
+      backend: github
+      path: openstack/neutron
+      docs_dirs: [doc, releasenotes]
+      lang: "*.py"
+    issues:
+      backend: launchpad
+      path: neutron
+    docs:
+      - backend: github
+        path: canonical/canonical-openstack-docs
+        docs_dirs: [docs]
+    port: 8024
+    description: "Openstack neutron (provide network connectivity as a service between interface devices (e.g., vNICs) managed by other OpenStack services) python code and documentation"
+  openstack-ironic:
+    related: [openstack-nova, openstack-glance]
+    domain_hint: "OpenStack bare-metal. Manage physical machines for Nova; BMC/IPMI, PXE."
+    code:
+      backend: github
+      path: openstack/ironic
+      docs_dirs: [doc, releasenotes]
+      lang: "*.py"
+    issues:
+      backend: launchpad
+      path: ironic
+    docs:
+      - backend: github
+        path: canonical/canonical-openstack-docs
+        docs_dirs: [docs]
+    port: 8025
+    description: "Openstack ironic (an API and plug-ins for managing and provisioning physical machines in a security-aware and fault-tolerant manner) python code and documentation"
+  openstack-swift:
+    related: [openstack-keystone]
+    domain_hint: "OpenStack object storage. Rings, accounts/containers/objects, replication."
+    code:
+      backend: github
+      path: openstack/swift
+      docs_dirs: [doc, releasenotes]
+      lang: "*.py"
+    issues:
+      backend: launchpad
+      path: swift
+    docs:
+      - backend: github
+        path: canonical/canonical-openstack-docs
+        docs_dirs: [docs]
+    port: 8026
+    description: "Openstack swift (a distributed object storage system designed to scale from a single machine to thousands of servers) python code and documentation"
+  openstack-octavia:
+    related: [openstack-neutron, openstack-nova]
+    domain_hint: "OpenStack load-balancing. LBs, listeners, pools, amphora instances."
+    code:
+      backend: github
+      path: openstack/octavia
+      docs_dirs: [doc, releasenotes]
+      lang: "*.py"
+    issues:
+      backend: launchpad
+      path: octavia
+    docs:
+      - backend: github
+        path: canonical/canonical-openstack-docs
+        docs_dirs: [docs]
+    port: 8027
+    description: "Openstack octavia (an operator-grade open source scalable load balancer) python code and documentation"
+  openstack-glance:
+    related: [openstack-keystone, openstack-swift, openstack-cinder]
+    domain_hint: "OpenStack image service. Image upload/download, formats, backend stores."
+    code:
+      backend: github
+      path: openstack/glance
+      docs_dirs: [doc, releasenotes]
+      lang: "*.py"
+    issues:
+      backend: launchpad
+      path: glance
+    docs:
+      - backend: github
+        path: canonical/canonical-openstack-docs
+        docs_dirs: [docs]
+    port: 8027
+    description: "Openstack glance (provides services and associated libraries to store, browse, share, distribute and manage bootable disk images, other data closely associated with initializing compute resources, and metadata definitions) python code and documentation"
+  openstack-placement:
+    related: [openstack-nova]
+    domain_hint: "OpenStack resource tracking/providers. Nova relies on it; 'no valid host' errors."
+    code:
+      backend: github
+      path: openstack/placement
+      docs_dirs: [doc, releasenotes]
+      lang: "*.py"
+    issues:
+      backend: launchpad
+      path: placement
+    docs:
+      - backend: github
+        path: canonical/canonical-openstack-docs
+        docs_dirs: [docs]
+    port: 8027
+    description: "Openstack placement (provides an HTTP service for managing, selecting, and claiming providers of classes of inventory representing available resources in a cloud) python code and documentation"
+  openstack-designate:
+    related: [openstack-neutron, openstack-keystone]
+    domain_hint: "OpenStack DNS-as-a-service. Zones, recordsets, and backends."
+    code:
+      backend: github
+      path: openstack/designate
+      docs_dirs: [doc, releasenotes]
+      lang: "*.py"
+    issues:
+      backend: launchpad
+      path: designate
+    docs:
+      - backend: github
+        path: canonical/canonical-openstack-docs
+        docs_dirs: [docs]
+    port: 8027
+    description: "Openstack designate (DNSaaS) python code and documentation"
+  openstack-ceilometer:
+    related: [openstack-nova, openstack-keystone]
+    domain_hint: "OpenStack telemetry/metering. Metrics, alarms, event samples."
+    code:
+      backend: github
+      path: openstack/ceilometer
+      docs_dirs: [doc, releasenotes]
+      lang: "*.py"
+    issues:
+      backend: launchpad
+      path: ceilometer
+    docs:
+      - backend: github
+        path: canonical/canonical-openstack-docs
+        docs_dirs: [docs]
+    port: 8027
+    description: "Openstack ceilometer (a data collection service that collects event and metering data by monitoring notifications sent from OpenStack services) python code and documentation"
+  openstack-cinder:
+    related: [openstack-nova, openstack-glance, openstack-keystone]
+    domain_hint: "OpenStack block storage. Volumes, snapshots, backup, backend drivers."
+    code:
+      backend: github
+      path: openstack/cinder
+      docs_dirs: [doc, releasenotes]
+      lang: "*.py"
+    issues:
+      backend: launchpad
+      path: cinder
+    docs:
+      - backend: github
+        path: canonical/canonical-openstack-docs
+        docs_dirs: [docs]
+    port: 8027
+    description: "Openstack cinder (a storage service for an open cloud computing service) python code and documentation"
+  unattended-upgrades:
+    related: [ubuntu-server-docs, ubuntu-desktop-docs]
+    domain_hint: "Automated operating system updates"
+    code:
+      backend: github
+      path: mvo5/unattended-upgrades
+      docs_dirs: [.]
+      lang: "*.py"
+    issues:
+      backend: github
+      path: mvo5/unattended-upgrades
+  subiquity:
+    related: [ubuntu-server-docs, ubuntu-desktop-docs]
+    domain_hint: "An installer framework for Ubuntu Desktop and Server"
+    code:
+      backend: github
+      path: canonical/subiquity
+      docs_dirs: [doc]
+      lang: "*.py"
+    issues:
+      backend: launchpad
+      path: subiquity
+    docs:
+      - backend: discourse
+        base_url: https://discourse.ubuntu.com
+        tag: install-and-upgrade
+    port: 8028
+    description: "Subiquity is an installer framework for Ubuntu. It provides the Ubuntu Server with a text-based installation user interface and Ubuntu Core first-boot configuration. Subiquity is also the back end for the Ubuntu Desktop installer."
+
+  pro-airgapped:
+    related: [ubuntu-server-docs, kb]
+    port: 8031
+    description: Use Ubuntu Pro in airgapped environments.
+    code:
+      backend: github
+      path: canonical/pro-airgapped
+      docs_dirs: [docs]
+      private: true
+      lang: "*.{py,go}"
+    issues:
+      backend: github
+      path: canonical/pro-airgapped
+  
+  charmed-pro-airgapped:
+    related: [pro-airgapped]
+    port: 8032
+    description: This charm deploys the contracts-airgapped binary as a systemd unit.
+    code:
+      backend: github
+      path: canonical/pro-airgapped/tree/main/charm
+      docs_dirs: [docs]
+      private: true
+      lang: "*.py"
